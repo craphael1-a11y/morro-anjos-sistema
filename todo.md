@@ -64,3 +64,21 @@
 - [ ] Adicionar tratamento de erros robusto
 - [ ] Criar checkpoint final
 - [ ] Documentar sistema para o usuário
+
+
+## Sistema de Autenticação Própria
+
+### Backend - Autenticação
+- [x] Adicionar campo de senha (hash) na tabela de usuários
+- [x] Criar procedure tRPC para registro de novos usuários
+- [x] Criar procedure tRPC para login com username/senha
+- [x] Implementar hash de senha com bcrypt
+- [x] Atualizar sistema de sessão para autenticação local (JWT)
+- [x] Criar testes para registro e login
+
+### Frontend - Autenticação
+- [x] Criar página de Login com formulário username/senha
+- [x] Criar página de Registro de novo colaborador
+- [x] Atualizar DashboardLayout para usar nova autenticação
+- [x] Adicionar validação de formulários
+- [x] Implementar feedback de erros de autenticação

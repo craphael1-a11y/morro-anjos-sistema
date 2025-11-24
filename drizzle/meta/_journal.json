@@ -15,6 +15,13 @@
       "when": 1764010919645,
       "tag": "0001_classy_landau",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1764011775802,
+      "tag": "0002_brown_meltdown",
+      "breakpoints": true
     }
   ]
 }

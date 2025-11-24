@@ -1,9 +1,10 @@
-import { COOKIE_NAME } from "@shared/const";
-import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
+import { authenticateUser, registerUser, generateToken } from "./_core/auth";
+
+const COOKIE_NAME = "auth_token";
 
 /**
  * Calcula as parcelas de comissão baseado na lógica de negócio:
@@ -41,14 +42,66 @@ function calcularParcelas(
 
 export const appRouter = router({
   system: systemRouter,
+  
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
+    
+    register: publicProcedure
+      .input(z.object({
+        username: z.string().min(3).max(50),
+        password: z.string().min(6),
+        name: z.string().min(1),
+        email: z.string().email().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await registerUser(input.username, input.password, input.name, input.email);
+        
+        const token = generateToken(user.id, user.username);
+        
+        ctx.res.cookie(COOKIE_NAME, token, {
+          httpOnly: true,
+          secure: ctx.req.protocol === "https",
+          sameSite: ctx.req.protocol === "https" ? "none" : "lax",
+          maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dias
+          path: "/",
+        });
+
+        return { success: true, user };
+      }),
+
+    login: publicProcedure
+      .input(z.object({
+        username: z.string(),
+        password: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await authenticateUser(input.username, input.password);
+        
+        if (!user) {
+          throw new Error("Usuário ou senha inválidos");
+        }
+
+        const token = generateToken(user.id, user.username);
+        
+        ctx.res.cookie(COOKIE_NAME, token, {
+          httpOnly: true,
+          secure: ctx.req.protocol === "https",
+          sameSite: ctx.req.protocol === "https" ? "none" : "lax",
+          maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dias
+          path: "/",
+        });
+
+        return { success: true, user };
+      }),
+
     logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
+      ctx.res.clearCookie(COOKIE_NAME, {
+        httpOnly: true,
+        secure: ctx.req.protocol === "https",
+        sameSite: ctx.req.protocol === "https" ? "none" : "lax",
+        path: "/",
+      });
+      return { success: true } as const;
     }),
   }),
 

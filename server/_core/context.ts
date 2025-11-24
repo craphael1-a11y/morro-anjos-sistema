@@ -1,6 +1,9 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
 import type { User } from "../../drizzle/schema";
-import { sdk } from "./sdk";
+import { verifyToken } from "./auth";
+import * as db from "../db";
+
+const COOKIE_NAME = "auth_token";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
@@ -14,7 +17,15 @@ export async function createContext(
   let user: User | null = null;
 
   try {
-    user = await sdk.authenticateRequest(opts.req);
+    const token = opts.req.cookies[COOKIE_NAME];
+
+    if (token) {
+      const payload = verifyToken(token);
+      if (payload) {
+        const foundUser = await db.getUserById(payload.userId);
+        user = foundUser || null;
+      }
+    }
   } catch (error) {
     // Authentication is optional for public procedures.
     user = null;

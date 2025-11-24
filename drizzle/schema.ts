@@ -5,14 +5,21 @@ import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean 
  */
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
-  name: text("name"),
+  /** Nome de usuário único para login */
+  username: varchar("username", { length: 50 }).notNull().unique(),
+  /** Hash da senha do usuário */
+  passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
+  /** Nome completo do colaborador */
+  name: varchar("name", { length: 255 }).notNull(),
+  /** Email opcional */
   email: varchar("email", { length: 320 }),
-  loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+  /** Campos legados do OAuth - manter para compatibilidade */
+  openId: varchar("openId", { length: 64 }),
+  loginMethod: varchar("loginMethod", { length: 64 }),
 });
 
 export type User = typeof users.$inferSelect;
