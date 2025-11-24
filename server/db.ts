@@ -1,11 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, vendas, parcelas, InsertVenda, InsertParcela } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -89,4 +88,140 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============ VENDAS ============
+
+export async function createVenda(venda: InsertVenda) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(vendas).values(venda);
+  return result;
+}
+
+export async function getVendaById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(vendas).where(eq(vendas.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getVendasByUsuario(usuarioId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(vendas)
+    .where(eq(vendas.usuarioId, usuarioId))
+    .orderBy(desc(vendas.dataVenda));
+}
+
+export async function getAllVendas() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(vendas).orderBy(desc(vendas.dataVenda));
+}
+
+export async function updateVenda(id: number, data: Partial<InsertVenda>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(vendas).set(data).where(eq(vendas.id, id));
+}
+
+export async function deleteVenda(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(vendas).where(eq(vendas.id, id));
+}
+
+// ============ PARCELAS ============
+
+export async function createParcela(parcela: InsertParcela) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(parcelas).values(parcela);
+  return result;
+}
+
+export async function getParcelasByVenda(vendaId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(parcelas)
+    .where(eq(parcelas.vendaId, vendaId))
+    .orderBy(parcelas.numeroParcela);
+}
+
+export async function updateParcela(id: number, data: Partial<InsertParcela>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(parcelas).set(data).where(eq(parcelas.id, id));
+}
+
+export async function marcarParcelaRecebida(id: number, dataRecebimento: Date) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(parcelas).set({
+    status: "recebida",
+    dataRecebimento: dataRecebimento,
+  }).where(eq(parcelas.id, id));
+}
+
+export async function getParcelasPendentes() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(parcelas)
+    .where(eq(parcelas.status, "pendente"))
+    .orderBy(parcelas.dataVencimento);
+}
+
+export async function getParcelasPorPeriodo(dataInicio: Date, dataFim: Date) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(parcelas)
+    .where(
+      and(
+        gte(parcelas.dataVencimento, dataInicio),
+        lte(parcelas.dataVencimento, dataFim)
+      )
+    )
+    .orderBy(parcelas.dataVencimento);
+}
+
+// ============ ESTATÍSTICAS ============
+
+export async function getEstatisticasGerais() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select({
+    totalVendas: sql<number>`COUNT(*)`,
+    valorTotalVendido: sql<number>`SUM(${vendas.valorTotal})`,
+    valorTotalComissoes: sql<number>`SUM(${vendas.valorComissaoTotal})`,
+  }).from(vendas).where(eq(vendas.status, "ativa"));
+
+  return result[0] || null;
+}
+
+export async function getEstatisticasParcelas() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select({
+    totalParcelas: sql<number>`COUNT(*)`,
+    parcelasPendentes: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'pendente' THEN 1 ELSE 0 END)`,
+    parcelasRecebidas: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'recebida' THEN 1 ELSE 0 END)`,
+    parcelasAtrasadas: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'atrasada' THEN 1 ELSE 0 END)`,
+    valorPendente: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'pendente' THEN ${parcelas.valorParcela} ELSE 0 END)`,
+    valorRecebido: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'recebida' THEN ${parcelas.valorParcela} ELSE 0 END)`,
+  }).from(parcelas);
+
+  return result[0] || null;
+}

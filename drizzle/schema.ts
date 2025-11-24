@@ -1,17 +1,10 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -25,4 +18,62 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Vendas de timeshare
+ */
+export const vendas = mysqlTable("vendas", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Código único da venda para referência */
+  codigo: varchar("codigo", { length: 50 }).notNull().unique(),
+  /** Nome do cliente (opcional, foco em métricas) */
+  clienteNome: varchar("clienteNome", { length: 255 }),
+  /** Valor total da venda em centavos (ex: R$ 100.000,00 = 10000000) */
+  valorTotal: int("valorTotal").notNull(),
+  /** Percentual de entrada dado pelo cliente (ex: 17 para 17%) */
+  percentualEntrada: int("percentualEntrada").notNull(),
+  /** Número de parcelas da entrada (1 a 10) */
+  parcelasEntrada: int("parcelasEntrada").notNull(),
+  /** Taxa de comissão aplicada (padrão 2%, armazenado como 200 para 2.00%) */
+  taxaComissao: int("taxaComissao").default(200).notNull(),
+  /** Valor total da comissão em centavos */
+  valorComissaoTotal: int("valorComissaoTotal").notNull(),
+  /** Status da venda */
+  status: mysqlEnum("status", ["ativa", "cancelada", "concluida"]).default("ativa").notNull(),
+  /** Data da venda */
+  dataVenda: timestamp("dataVenda").notNull(),
+  /** Observações adicionais */
+  observacoes: text("observacoes"),
+  /** Usuário que registrou a venda */
+  usuarioId: int("usuarioId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Venda = typeof vendas.$inferSelect;
+export type InsertVenda = typeof vendas.$inferInsert;
+
+/**
+ * Parcelas de comissão
+ */
+export const parcelas = mysqlTable("parcelas", {
+  id: int("id").autoincrement().primaryKey(),
+  /** ID da venda relacionada */
+  vendaId: int("vendaId").notNull(),
+  /** Número da parcela (1, 2, 3...) */
+  numeroParcela: int("numeroParcela").notNull(),
+  /** Valor da parcela em centavos */
+  valorParcela: int("valorParcela").notNull(),
+  /** Data prevista de recebimento */
+  dataVencimento: timestamp("dataVencimento").notNull(),
+  /** Data efetiva de recebimento */
+  dataRecebimento: timestamp("dataRecebimento"),
+  /** Status da parcela */
+  status: mysqlEnum("status", ["pendente", "recebida", "atrasada"]).default("pendente").notNull(),
+  /** Observações sobre a parcela */
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Parcela = typeof parcelas.$inferSelect;
+export type InsertParcela = typeof parcelas.$inferInsert;

@@ -1,0 +1,66 @@
+# Sistema de Controle de Comissões Timeshare - TODO
+
+## Funcionalidades Principais
+
+### Backend & Database
+- [x] Criar schema do banco de dados (vendas, comissões, parcelas)
+- [x] Implementar lógica de cálculo de comissões (2% do valor vendido)
+- [x] Implementar lógica de parcelamento vinculado à entrada
+- [x] Criar procedures tRPC para CRUD de vendas
+- [x] Criar procedures tRPC para consulta de comissões
+- [x] Criar procedures tRPC para relatórios e análises
+- [x] Implementar testes unitários para lógica de negócio
+
+### Frontend - Dashboard
+- [x] Criar layout principal com navegação lateral (DashboardLayout)
+- [x] Implementar dashboard executivo com métricas em tempo real
+- [x] Criar cards com indicadores principais (total vendido, comissões, parcelas pendentes)
+- [ ] Implementar gráficos de análise (vendas por período, comissões por status)
+
+### Frontend - Gestão de Vendas
+- [x] Criar página de listagem de vendas
+- [x] Implementar formulário de nova venda
+- [ ] Criar formulário de edição de venda
+- [ - [x] Criar visualização detalhada de venda com histórico de parcelasas
+- [ ] Adicionar filtros e busca na listagem
+
+### Frontend - Gestão de Comissões
+- [x] Criar página de listagem de comissões
+- [ ] Implementar visualização de parcelas por venda
+- [x] Criar funcionalidade de marcar parcela como recebida
+- [ ] Implementar filtros por status (pendente, recebida, atrasada)
+- [ ] Adicionar busca e ordenação
+
+### Frontend - Simulador
+- [x] Criar página de simulador de parcelamento
+- [x] Implementar cálculo em tempo real de parcelas
+- [x] Mostrar preview de cronograma de recebimento
+- [ ] Adicionar opções de diferentes cenários de entrada
+
+### Frontend - Relatórios
+- [ ] Criar página de relatórios gerenciais
+- [ ] Implementar relatório de fluxo de caixa projetado
+- [ ] Criar relatório de comissões por período
+- [ ] Implementar exportação de relatórios (CSV/Excel)
+- [ ] Adicionar gráficos de análise temporal
+
+### Funcionalidades Avançadas
+- [ ] Implementar notificações de parcelas a receber
+- [ ] Criar sistema de alertas para parcelas atrasadas
+- [ ] Implementar histórico de alterações
+- [ ] Adicionar dashboard mobile-friendly
+- [ ] Criar documentação de uso do sistema
+
+### Testes & Qualidade
+- [ ] Escrever testes unitários para procedures tRPC
+- [ ] Testar fluxo completo de cadastro de venda
+- [ ] Testar cálculos de comissão e parcelamento
+- [ ] Validar responsividade em diferentes dispositivos
+- [ ] Testar exportação de relatórios
+
+### Finalização
+- [ ] Revisar UX/UI de todas as páginas
+- [ ] Otimizar performance de queries
+- [ ] Adicionar tratamento de erros robusto
+- [ ] Criar checkpoint final
+- [ ] Documentar sistema para o usuário
