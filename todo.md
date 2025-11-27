@@ -82,3 +82,11 @@
 - [x] Atualizar DashboardLayout para usar nova autenticação
 - [x] Adicionar validação de formulários
 - [x] Implementar feedback de erros de autenticação
+
+
+## Correções Urgentes
+
+- [x] Corrigir problema de cookies não sendo salvos no login
+- [x] Verificar e corrigir redirecionamento após login bem-sucedido
+- [x] Criar conta master do administrador (CristhianGestor / 310394)
+- [x] Testar fluxo completo de login com conta master

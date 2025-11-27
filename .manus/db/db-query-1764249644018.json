@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO users (username, passwordHash, name, email, role, openId, loginMethod, createdAt, updatedAt, lastSignedIn) \nVALUES ('CristhianGestor', '$2b$10$Wf6qEH7/63nRlJKf6x0.Aez2W.ggE1RCXN0qB5J8apIezcHuFdE8W', 'Cristhian - Administrador', NULL, 'admin', NULL, 'local', NOW(), NOW(), NOW())\nON DUPLICATE KEY UPDATE passwordHash = '$2b$10$Wf6qEH7/63nRlJKf6x0.Aez2W.ggE1RCXN0qB5J8apIezcHuFdE8W';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 349KZYFsTuPctCm.ea4d3d54b691 --database bkzTeRkuCzBCKnk44H3ffR --execute INSERT INTO users (username, passwordHash, name, email, role, openId, loginMethod, createdAt, updatedAt, lastSignedIn) \nVALUES ('CristhianGestor', '$2b$10$Wf6qEH7/63nRlJKf6x0.Aez2W.ggE1RCXN0qB5J8apIezcHuFdE8W', 'Cristhian - Administrador', NULL, 'admin', NULL, 'local', NOW(), NOW(), NOW())\nON DUPLICATE KEY UPDATE passwordHash = '$2b$10$Wf6qEH7/63nRlJKf6x0.Aez2W.ggE1RCXN0qB5J8apIezcHuFdE8W';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 237
+}
