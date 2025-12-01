@@ -130,3 +130,11 @@
 - [x] Atualizar App.tsx para redirecionar para login quando não autenticado
 - [x] Testar fluxo completo de registro e login
 - [x] Validar que usuário master funciona corretamente
+
+
+## Remover OAuth Completamente
+
+- [x] Remover getLoginUrl do const.ts
+- [x] Atualizar useAuth para não usar OAuth
+- [x] Garantir que sistema use apenas /login local
+- [x] Testar fluxo completo sem OAuth
