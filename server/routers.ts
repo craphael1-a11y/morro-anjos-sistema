@@ -262,7 +262,7 @@ export const appRouter = router({
     update: protectedProcedure
       .input(z.object({
         id: z.number(),
-        status: z.enum(["pendente", "recebida", "atrasada", "cancelada"]).optional(),
+        status: z.enum(["pendente", "recebida", "atrasada", "cancelada", "inadimplente"]).optional(),
         observacoes: z.string().optional(),
       }))
       .mutation(async ({ input }) => {

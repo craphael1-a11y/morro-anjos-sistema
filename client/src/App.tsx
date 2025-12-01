@@ -11,6 +11,7 @@ import DetalhesVenda from "./pages/DetalhesVenda";
 import Comissoes from "./pages/Comissoes";
 import Simulador from "./pages/Simulador";
 import Relatorios from "./pages/Relatorios";
+import Carteira from "./pages/Carteira";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 
@@ -27,6 +28,7 @@ function Router() {
       <Route path={"/comissoes"} component={Comissoes} />
       <Route path={"/simulador"} component={Simulador} />
       <Route path={"/relatorios"} component={Relatorios} />
+      <Route path={"/carteira"} component={Carteira} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

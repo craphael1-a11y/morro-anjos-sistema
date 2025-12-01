@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { trpc } from "@/lib/trpc";
-import { MoreVertical, Check, X, Clock } from "lucide-react";
+import { MoreVertical, Check, X, Clock, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
 function formatCurrency(value: number): string {
@@ -37,7 +37,7 @@ export default function Comissoes() {
     },
   });
 
-  const handleUpdateStatus = (id: number, status: "pendente" | "recebida" | "atrasada" | "cancelada") => {
+  const handleUpdateStatus = (id: number, status: "pendente" | "recebida" | "atrasada" | "cancelada" | "inadimplente") => {
     updateParcelaMutation.mutate({ id, status });
   };
 
@@ -82,6 +82,7 @@ export default function Comissoes() {
                     <div className="flex items-center gap-2">
                       <Badge variant={
                         parcela.status === "atrasada" ? "destructive" : 
+                        parcela.status === "inadimplente" ? "destructive" :
                         parcela.status === "recebida" ? "default" :
                         parcela.status === "cancelada" ? "outline" :
                         "secondary"
@@ -102,6 +103,10 @@ export default function Comissoes() {
                           <DropdownMenuItem onClick={() => handleUpdateStatus(parcela.id, "pendente")}>
                             <Clock className="mr-2 h-4 w-4" />
                             Marcar como Pendente
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleUpdateStatus(parcela.id, "inadimplente")} className="text-destructive">
+                            <AlertCircle className="mr-2 h-4 w-4" />
+                            Marcar como Inadimplente
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleUpdateStatus(parcela.id, "cancelada")} className="text-destructive">
                             <X className="mr-2 h-4 w-4" />

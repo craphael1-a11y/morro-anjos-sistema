@@ -1,0 +1,1 @@
+ALTER TABLE `parcelas` MODIFY COLUMN `status` enum('pendente','recebida','atrasada','cancelada','inadimplente') NOT NULL DEFAULT 'pendente';

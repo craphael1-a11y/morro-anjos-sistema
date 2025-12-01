@@ -158,3 +158,14 @@
 - [ ] Atualizar dashboard para considerar apenas parcelas pendentes/recebidas (excluir canceladas)
 - [ ] Adicionar filtros na página de Comissões por status
 - [x] Testar atualização de status de parcelas
+
+
+## Controle Mensal (Carteira) e Inadimplência
+
+- [x] Adicionar status 'inadimplente' ao enum de status de parcelas
+- [x] Atualizar procedure de update de parcelas para aceitar inadimplente
+- [x] Criar página Carteira com visualização mensal de recebimentos
+- [x] Mostrar total a receber por mês (agrupado por mês/ano)
+- [x] Adicionar link de Carteira no menu de navegação
+- [x] Atualizar página de Comissões para incluir opção inadimplente
+- [x] Testar funcionalidade de carteira mensal
