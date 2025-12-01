@@ -122,17 +122,17 @@ export const appRouter = router({
   }),
 
   vendas: router({
-    list: publicProcedure.query(async () => {
+    list: protectedProcedure.query(async () => {
       return await db.getAllVendas();
     }),
 
-    getById: publicProcedure
+    getById: protectedProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
         return await db.getVendaById(input.id);
       }),
 
-    create: publicProcedure
+    create: protectedProcedure
       .input(z.object({
         codigo: z.string().min(1),
         clienteNome: z.string().optional(),
@@ -189,7 +189,7 @@ export const appRouter = router({
         return { vendaId, success: true };
       }),
 
-    update: publicProcedure
+    update: protectedProcedure
       .input(z.object({
         id: z.number(),
         clienteNome: z.string().optional(),
@@ -202,14 +202,14 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    delete: publicProcedure
+    delete: protectedProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
         await db.deleteVenda(input.id);
         return { success: true };
       }),
 
-    simular: publicProcedure
+    simular: protectedProcedure
       .input(z.object({
         cargo: z.enum(["gerente", "consultor", "supervisor", "promotor"]),
         valorTotal: z.number().positive(),
@@ -242,13 +242,13 @@ export const appRouter = router({
   }),
 
   parcelas: router({
-    getByVenda: publicProcedure
+    getByVenda: protectedProcedure
       .input(z.object({ vendaId: z.number() }))
       .query(async ({ input }) => {
         return await db.getParcelasByVenda(input.vendaId);
       }),
 
-    marcarRecebida: publicProcedure
+    marcarRecebida: protectedProcedure
       .input(z.object({
         id: z.number(),
         dataRecebimento: z.date().optional(),
@@ -259,7 +259,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    update: publicProcedure
+    update: protectedProcedure
       .input(z.object({
         id: z.number(),
         status: z.enum(["pendente", "recebida", "atrasada"]).optional(),
@@ -271,11 +271,11 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    listPendentes: publicProcedure.query(async () => {
+    listPendentes: protectedProcedure.query(async () => {
       return await db.getParcelasPendentes();
     }),
 
-    listPorPeriodo: publicProcedure
+    listPorPeriodo: protectedProcedure
       .input(z.object({
         dataInicio: z.date(),
         dataFim: z.date(),
@@ -286,7 +286,7 @@ export const appRouter = router({
   }),
 
   dashboard: router({
-    estatisticas: publicProcedure.query(async () => {
+    estatisticas: protectedProcedure.query(async () => {
       const [estatisticasVendas, estatisticasParcelas] = await Promise.all([
         db.getEstatisticasGerais(),
         db.getEstatisticasParcelas(),

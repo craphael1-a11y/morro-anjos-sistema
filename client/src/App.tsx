@@ -11,12 +11,15 @@ import DetalhesVenda from "./pages/DetalhesVenda";
 import Comissoes from "./pages/Comissoes";
 import Simulador from "./pages/Simulador";
 import Relatorios from "./pages/Relatorios";
+import Login from "./pages/Login";
+import Registro from "./pages/Registro";
 
 
 function Router() {
   return (
     <Switch>
-
+      <Route path={"/login"} component={Login} />
+      <Route path={"/registro"} component={Registro} />
       <Route path={"/"} component={Dashboard} />
       <Route path={"/vendas"} component={Vendas} />
       <Route path={"/vendas/nova"} component={NovaVenda} />

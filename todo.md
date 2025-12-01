@@ -111,3 +111,22 @@
 - [x] Adicionar seleção de cargo no formulário de nova venda
 - [x] Atualizar simulador para considerar diferentes cargos
 - [ ] Atualizar dashboard e relatórios com informações de cargo
+
+
+## Correção de Carregamento
+
+- [x] Investigar por que dashboard não carrega informações
+- [x] Verificar logs do servidor para erros
+- [x] Testar chamadas tRPC no console do navegador
+- [x] Corrigir problemas de autenticação em modo demo
+- [x] Validar que todas as páginas carregam corretamente
+
+
+## Remover Modo Demo e Reativar Autenticação
+
+- [x] Reverter mudanças de publicProcedure para protectedProcedure
+- [x] Reativar verificação de autenticação no DashboardLayout
+- [x] Adicionar rotas de Login e Registro de volta
+- [x] Atualizar App.tsx para redirecionar para login quando não autenticado
+- [x] Testar fluxo completo de registro e login
+- [x] Validar que usuário master funciona corretamente
