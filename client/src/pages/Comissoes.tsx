@@ -73,10 +73,10 @@ export default function Comissoes() {
                   <div className="flex items-start justify-between">
                     <div>
                       <CardTitle className="text-lg">
-                        Parcela {parcela.numeroParcela}
+                        Parcela {parcela.numeroParcela} - {parcela.vendaCodigo || `Venda #${parcela.vendaId}`}
                       </CardTitle>
                       <CardDescription className="mt-1">
-                        Venda ID: {parcela.vendaId}
+                        {parcela.vendaClienteNome && `Cliente: ${parcela.vendaClienteNome}`}
                       </CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export default function Comissoes() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div>
                       <p className="text-sm text-muted-foreground">Valor</p>
                       <p className="font-semibold">{formatCurrency(parcela.valorParcela)}</p>
@@ -127,6 +127,12 @@ export default function Comissoes() {
                       <p className="text-sm text-muted-foreground">Vencimento</p>
                       <p className="font-semibold">{formatDate(parcela.dataVencimento)}</p>
                     </div>
+                    {parcela.vendaDataVenda && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">Data da Venda</p>
+                        <p className="font-semibold">{formatDate(parcela.vendaDataVenda)}</p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>

@@ -101,7 +101,7 @@ export default function DetalhesVenda() {
           </Badge>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-4">
           <Card>
             <CardHeader>
               <CardTitle className="text-sm font-medium">Valor Total</CardTitle>
@@ -130,6 +130,15 @@ export default function DetalhesVenda() {
               <p className="text-xs text-muted-foreground mt-1">
                 {venda.percentualEntrada}% de entrada
               </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm font-medium">Data da Venda</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold">{formatDate(venda.dataVenda)}</p>
             </CardContent>
           </Card>
         </div>

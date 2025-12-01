@@ -169,3 +169,11 @@
 - [x] Adicionar link de Carteira no menu de navegação
 - [x] Atualizar página de Comissões para incluir opção inadimplente
 - [x] Testar funcionalidade de carteira mensal
+
+
+## Exibição de Data da Venda
+
+- [x] Adicionar data da venda na página de Vendas (listagem)
+- [x] Adicionar data da venda na página de Comissões
+- [x] Adicionar data da venda na página de Detalhes da Venda
+- [x] Testar exibição de datas

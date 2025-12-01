@@ -155,9 +155,28 @@ export async function getParcelasPendentes() {
   const db = await getDb();
   if (!db) return [];
 
-  return await db.select().from(parcelas)
-    .where(eq(parcelas.status, "pendente"))
-    .orderBy(parcelas.dataVencimento);
+  const result = await db.select({
+    id: parcelas.id,
+    vendaId: parcelas.vendaId,
+    numeroParcela: parcelas.numeroParcela,
+    valorParcela: parcelas.valorParcela,
+    dataVencimento: parcelas.dataVencimento,
+    dataRecebimento: parcelas.dataRecebimento,
+    status: parcelas.status,
+    observacoes: parcelas.observacoes,
+    createdAt: parcelas.createdAt,
+    updatedAt: parcelas.updatedAt,
+    // Dados da venda
+    vendaCodigo: vendas.codigo,
+    vendaClienteNome: vendas.clienteNome,
+    vendaDataVenda: vendas.dataVenda,
+  })
+  .from(parcelas)
+  .leftJoin(vendas, eq(parcelas.vendaId, vendas.id))
+  .where(eq(parcelas.status, "pendente"))
+  .orderBy(parcelas.dataVencimento);
+
+  return result;
 }
 
 export async function getParcelasPorPeriodo(dataInicio: Date, dataFim: Date) {
