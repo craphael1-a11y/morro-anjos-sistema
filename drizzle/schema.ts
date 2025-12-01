@@ -40,8 +40,10 @@ export const vendas = mysqlTable("vendas", {
   percentualEntrada: int("percentualEntrada").notNull(),
   /** Número de parcelas da entrada (1 a 10) */
   parcelasEntrada: int("parcelasEntrada").notNull(),
-  /** Taxa de comissão aplicada (padrão 2%, armazenado como 200 para 2.00%) */
-  taxaComissao: int("taxaComissao").default(200).notNull(),
+  /** Cargo do vendedor que define a taxa de comissão */
+  cargo: mysqlEnum("cargo", ["gerente", "consultor", "supervisor", "promotor"]).notNull(),
+  /** Taxa de comissão aplicada (baseada no cargo: gerente=1%, consultor/supervisor=2%, promotor=1.5%) */
+  taxaComissao: int("taxaComissao").notNull(),
   /** Valor total da comissão em centavos */
   valorComissaoTotal: int("valorComissaoTotal").notNull(),
   /** Status da venda */

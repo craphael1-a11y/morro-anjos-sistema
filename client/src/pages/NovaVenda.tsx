@@ -18,6 +18,7 @@ export default function NovaVenda() {
   const [formData, setFormData] = useState({
     codigo: "",
     clienteNome: "",
+    cargo: "consultor" as "gerente" | "consultor" | "supervisor" | "promotor",
     valorTotal: "",
     percentualEntrada: "",
     parcelasEntrada: "",
@@ -51,6 +52,7 @@ export default function NovaVenda() {
     createMutation.mutate({
       codigo: formData.codigo,
       clienteNome: formData.clienteNome || undefined,
+      cargo: formData.cargo,
       valorTotal,
       percentualEntrada,
       parcelasEntrada,
@@ -102,6 +104,22 @@ export default function NovaVenda() {
                     onChange={(e) => setFormData({ ...formData, clienteNome: e.target.value })}
                     placeholder="Opcional"
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="cargo">Cargo do Vendedor *</Label>
+                  <select
+                    id="cargo"
+                    required
+                    value={formData.cargo}
+                    onChange={(e) => setFormData({ ...formData, cargo: e.target.value as any })}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <option value="gerente">Gerente (1%)</option>
+                    <option value="consultor">Consultor (2%)</option>
+                    <option value="supervisor">Supervisor (2%)</option>
+                    <option value="promotor">Promotor (1,5%)</option>
+                  </select>
                 </div>
               </div>
 

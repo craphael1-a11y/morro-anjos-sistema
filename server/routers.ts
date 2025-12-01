@@ -7,6 +7,22 @@ import { authenticateUser, registerUser, generateToken } from "./_core/auth";
 const COOKIE_NAME = "auth_token";
 
 /**
+ * Retorna a taxa de comissão baseada no cargo
+ * - Gerente: 1% (100)
+ * - Consultor/Supervisor: 2% (200)
+ * - Promotor: 1.5% (150)
+ */
+function getTaxaComissaoPorCargo(cargo: "gerente" | "consultor" | "supervisor" | "promotor"): number {
+  const taxas = {
+    gerente: 100,      // 1%
+    consultor: 200,    // 2%
+    supervisor: 200,   // 2%
+    promotor: 150,     // 1.5%
+  };
+  return taxas[cargo];
+}
+
+/**
  * Calcula as parcelas de comissão baseado na lógica de negócio:
  * - Comissão = 2% do valor total da venda
  * - Número de parcelas = número de parcelas da entrada do cliente
@@ -106,44 +122,48 @@ export const appRouter = router({
   }),
 
   vendas: router({
-    list: protectedProcedure.query(async () => {
+    list: publicProcedure.query(async () => {
       return await db.getAllVendas();
     }),
 
-    getById: protectedProcedure
+    getById: publicProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
         return await db.getVendaById(input.id);
       }),
 
-    create: protectedProcedure
+    create: publicProcedure
       .input(z.object({
         codigo: z.string().min(1),
         clienteNome: z.string().optional(),
+        cargo: z.enum(["gerente", "consultor", "supervisor", "promotor"]),
         valorTotal: z.number().positive(),
         percentualEntrada: z.number().min(1).max(100),
         parcelasEntrada: z.number().min(1).max(10),
-        taxaComissao: z.number().default(200),
         dataVenda: z.date(),
         observacoes: z.string().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
+        // Calcula taxa de comissão baseada no cargo
+        const taxaComissao = getTaxaComissaoPorCargo(input.cargo);
+        
         // Calcula valor total da comissão
-        const valorComissaoTotal = Math.round((input.valorTotal * input.taxaComissao) / 10000);
+        const valorComissaoTotal = Math.round((input.valorTotal * taxaComissao) / 10000);
 
         // Cria a venda
         const vendaResult = await db.createVenda({
           codigo: input.codigo,
           clienteNome: input.clienteNome || null,
+          cargo: input.cargo,
           valorTotal: input.valorTotal,
           percentualEntrada: input.percentualEntrada,
           parcelasEntrada: input.parcelasEntrada,
-          taxaComissao: input.taxaComissao,
+          taxaComissao,
           valorComissaoTotal,
           status: "ativa",
           dataVenda: input.dataVenda,
           observacoes: input.observacoes || null,
-          usuarioId: ctx.user.id,
+          usuarioId: 1, // Demo mode - fixed user
         });
 
         const vendaId = Number((vendaResult as any)[0]?.insertId || vendaResult);
@@ -151,7 +171,7 @@ export const appRouter = router({
         // Calcula e cria as parcelas
         const parcelasCalculadas = calcularParcelas(
           input.valorTotal,
-          input.taxaComissao,
+          taxaComissao,
           input.parcelasEntrada,
           input.dataVenda
         );
@@ -169,7 +189,7 @@ export const appRouter = router({
         return { vendaId, success: true };
       }),
 
-    update: protectedProcedure
+    update: publicProcedure
       .input(z.object({
         id: z.number(),
         clienteNome: z.string().optional(),
@@ -182,26 +202,27 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    delete: protectedProcedure
+    delete: publicProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
         await db.deleteVenda(input.id);
         return { success: true };
       }),
 
-    simular: protectedProcedure
+    simular: publicProcedure
       .input(z.object({
+        cargo: z.enum(["gerente", "consultor", "supervisor", "promotor"]),
         valorTotal: z.number().positive(),
         percentualEntrada: z.number().min(1).max(100),
         parcelasEntrada: z.number().min(1).max(10),
-        taxaComissao: z.number().default(200),
         dataVenda: z.date().optional(),
       }))
       .query(({ input }) => {
+        const taxaComissao = getTaxaComissaoPorCargo(input.cargo);
         const dataBase = input.dataVenda || new Date();
         const parcelas = calcularParcelas(
           input.valorTotal,
-          input.taxaComissao,
+          taxaComissao,
           input.parcelasEntrada,
           dataBase
         );
@@ -209,10 +230,11 @@ export const appRouter = router({
         const valorComissaoTotal = parcelas.reduce((sum, p) => sum + p.valorParcela, 0);
 
         return {
+          cargo: input.cargo,
           valorTotal: input.valorTotal,
           percentualEntrada: input.percentualEntrada,
           parcelasEntrada: input.parcelasEntrada,
-          taxaComissao: input.taxaComissao,
+          taxaComissao,
           valorComissaoTotal,
           parcelas,
         };
@@ -220,13 +242,13 @@ export const appRouter = router({
   }),
 
   parcelas: router({
-    getByVenda: protectedProcedure
+    getByVenda: publicProcedure
       .input(z.object({ vendaId: z.number() }))
       .query(async ({ input }) => {
         return await db.getParcelasByVenda(input.vendaId);
       }),
 
-    marcarRecebida: protectedProcedure
+    marcarRecebida: publicProcedure
       .input(z.object({
         id: z.number(),
         dataRecebimento: z.date().optional(),
@@ -237,7 +259,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    update: protectedProcedure
+    update: publicProcedure
       .input(z.object({
         id: z.number(),
         status: z.enum(["pendente", "recebida", "atrasada"]).optional(),
@@ -249,11 +271,11 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    listPendentes: protectedProcedure.query(async () => {
+    listPendentes: publicProcedure.query(async () => {
       return await db.getParcelasPendentes();
     }),
 
-    listPorPeriodo: protectedProcedure
+    listPorPeriodo: publicProcedure
       .input(z.object({
         dataInicio: z.date(),
         dataFim: z.date(),
@@ -264,7 +286,7 @@ export const appRouter = router({
   }),
 
   dashboard: router({
-    estatisticas: protectedProcedure.query(async () => {
+    estatisticas: publicProcedure.query(async () => {
       const [estatisticasVendas, estatisticasParcelas] = await Promise.all([
         db.getEstatisticasGerais(),
         db.getEstatisticasParcelas(),

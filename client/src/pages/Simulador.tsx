@@ -21,6 +21,7 @@ function formatDate(date: Date): string {
 export default function Simulador() {
   const { user, loading } = useAuth();
   const [formData, setFormData] = useState({
+    cargo: "consultor" as "gerente" | "consultor" | "supervisor" | "promotor",
     valorTotal: "100000",
     percentualEntrada: "17",
     parcelasEntrada: "5",
@@ -30,6 +31,7 @@ export default function Simulador() {
 
   const { data: simulacao } = trpc.vendas.simular.useQuery(
     {
+      cargo: formData.cargo,
       valorTotal: Math.round(parseFloat(formData.valorTotal) * 100),
       percentualEntrada: parseInt(formData.percentualEntrada),
       parcelasEntrada: parseInt(formData.parcelasEntrada),
@@ -64,6 +66,24 @@ export default function Simulador() {
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
+              <div className="space-y-2 mb-4">
+                <Label htmlFor="cargo">Cargo do Vendedor</Label>
+                <select
+                  id="cargo"
+                  value={formData.cargo}
+                  onChange={(e) => {
+                    setFormData({ ...formData, cargo: e.target.value as any });
+                    setSimular(false);
+                  }}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="gerente">Gerente (1%)</option>
+                  <option value="consultor">Consultor (2%)</option>
+                  <option value="supervisor">Supervisor (2%)</option>
+                  <option value="promotor">Promotor (1,5%)</option>
+                </select>
+              </div>
+              
               <div className="grid gap-6 md:grid-cols-3">
                 <div className="space-y-2">
                   <Label htmlFor="valorTotal">Valor Total (R$)</Label>

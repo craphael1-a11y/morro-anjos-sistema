@@ -90,3 +90,24 @@
 - [x] Verificar e corrigir redirecionamento após login bem-sucedido
 - [x] Criar conta master do administrador (CristhianGestor / 310394)
 - [x] Testar fluxo completo de login com conta master
+
+
+## Conversão para Modo Demo (Sem Autenticação)
+
+- [x] Remover proteção de autenticação de todas as procedures (protectedProcedure → publicProcedure)
+- [x] Remover páginas de Login e Registro
+- [x] Atualizar DashboardLayout para não verificar autenticação
+- [x] Atualizar App.tsx para rota inicial ser o Dashboard
+- [x] Remover verificações de usuário no frontend
+- [x] Testar acesso direto ao sistema
+
+
+## Sistema de Comissões por Cargo
+
+- [x] Adicionar campo 'cargo' na tabela de vendas (gerente, consultor, supervisor, promotor)
+- [x] Atualizar lógica de cálculo: Gerente 1% do valor total
+- [x] Atualizar lógica de cálculo: Consultor e Supervisor 2% do valor total
+- [x] Atualizar lógica de cálculo: Promotor 1.5% do valor total
+- [x] Adicionar seleção de cargo no formulário de nova venda
+- [x] Atualizar simulador para considerar diferentes cargos
+- [ ] Atualizar dashboard e relatórios com informações de cargo
