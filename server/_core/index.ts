@@ -4,7 +4,7 @@ import { createServer } from "http";
 import net from "net";
 import cookieParser from "cookie-parser";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
+// import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -37,7 +37,7 @@ async function startServer() {
   // Configure cookie parser for authentication
   app.use(cookieParser());
   // OAuth callback under /api/oauth/callback
-  registerOAuthRoutes(app);
+  // registerOAuthRoutes(app); // Desabilitado - usando autenticação local
   // tRPC API
   app.use(
     "/api/trpc",
