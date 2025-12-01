@@ -138,3 +138,12 @@
 - [x] Atualizar useAuth para não usar OAuth
 - [x] Garantir que sistema use apenas /login local
 - [x] Testar fluxo completo sem OAuth
+
+
+## Funcionalidade de Exclusão de Vendas
+
+- [x] Criar procedure tRPC para excluir venda
+- [x] Excluir parcelas relacionadas automaticamente
+- [x] Adicionar botão de excluir na página de Vendas
+- [x] Adicionar confirmação antes de excluir
+- [x] Testar exclusão de venda

@@ -108,6 +108,10 @@ export async function deleteVenda(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
+  // Primeiro exclui todas as parcelas relacionadas
+  await db.delete(parcelas).where(eq(parcelas.vendaId, id));
+  
+  // Depois exclui a venda
   await db.delete(vendas).where(eq(vendas.id, id));
 }
 

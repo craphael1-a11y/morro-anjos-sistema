@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM parcelas WHERE vendaId NOT IN (SELECT id FROM vendas)",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 349KZYFsTuPctCm.ea4d3d54b691 --database bkzTeRkuCzBCKnk44H3ffR --execute DELETE FROM parcelas WHERE vendaId NOT IN (SELECT id FROM vendas)",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 70
+}
