@@ -77,7 +77,7 @@ export const parcelas = mysqlTable("parcelas", {
   /** Data efetiva de recebimento */
   dataRecebimento: timestamp("dataRecebimento"),
   /** Status da parcela */
-  status: mysqlEnum("status", ["pendente", "recebida", "atrasada"]).default("pendente").notNull(),
+  status: mysqlEnum("status", ["pendente", "recebida", "atrasada", "cancelada"]).default("pendente").notNull(),
   /** Observações sobre a parcela */
   observacoes: text("observacoes"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

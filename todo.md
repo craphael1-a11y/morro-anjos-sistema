@@ -147,3 +147,14 @@
 - [x] Adicionar botão de excluir na página de Vendas
 - [x] Adicionar confirmação antes de excluir
 - [x] Testar exclusão de venda
+
+
+## Edição de Status de Parcelas
+
+- [x] Adicionar campo 'status' na tabela de parcelas (pendente, recebida, atrasada, cancelada)
+- [x] Criar procedure tRPC para atualizar status de parcela
+- [x] Adicionar botões na página de Comissões para marcar parcela como recebida
+- [x] Adicionar opção de cancelar parcela
+- [ ] Atualizar dashboard para considerar apenas parcelas pendentes/recebidas (excluir canceladas)
+- [ ] Adicionar filtros na página de Comissões por status
+- [x] Testar atualização de status de parcelas

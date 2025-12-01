@@ -2,7 +2,16 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { trpc } from "@/lib/trpc";
+import { MoreVertical, Check, X, Clock } from "lucide-react";
+import { toast } from "sonner";
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat("pt-BR", {
@@ -17,7 +26,20 @@ function formatDate(date: Date): string {
 
 export default function Comissoes() {
   const { user, loading } = useAuth();
-  const { data: parcelas, isLoading } = trpc.parcelas.listPendentes.useQuery();
+  const { data: parcelas, isLoading, refetch } = trpc.parcelas.listPendentes.useQuery();
+  const updateParcelaMutation = trpc.parcelas.update.useMutation({
+    onSuccess: () => {
+      toast.success("Status da parcela atualizado com sucesso!");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error("Erro ao atualizar parcela: " + error.message);
+    },
+  });
+
+  const handleUpdateStatus = (id: number, status: "pendente" | "recebida" | "atrasada" | "cancelada") => {
+    updateParcelaMutation.mutate({ id, status });
+  };
 
   if (loading || !user) {
     return <DashboardLayout><div>Carregando...</div></DashboardLayout>;
@@ -57,9 +79,37 @@ export default function Comissoes() {
                         Venda ID: {parcela.vendaId}
                       </CardDescription>
                     </div>
-                    <Badge variant={parcela.status === "atrasada" ? "destructive" : "secondary"}>
-                      {parcela.status}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={
+                        parcela.status === "atrasada" ? "destructive" : 
+                        parcela.status === "recebida" ? "default" :
+                        parcela.status === "cancelada" ? "outline" :
+                        "secondary"
+                      }>
+                        {parcela.status}
+                      </Badge>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleUpdateStatus(parcela.id, "recebida")}>
+                            <Check className="mr-2 h-4 w-4" />
+                            Marcar como Recebida
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleUpdateStatus(parcela.id, "pendente")}>
+                            <Clock className="mr-2 h-4 w-4" />
+                            Marcar como Pendente
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleUpdateStatus(parcela.id, "cancelada")} className="text-destructive">
+                            <X className="mr-2 h-4 w-4" />
+                            Cancelar Parcela
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>
