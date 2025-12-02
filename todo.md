@@ -177,3 +177,10 @@
 - [x] Adicionar data da venda na página de Comissões
 - [x] Adicionar data da venda na página de Detalhes da Venda
 - [x] Testar exibição de datas
+
+
+## Campo de Data no Formulário de Nova Venda
+
+- [x] Adicionar campo de seleção de data no formulário de nova venda
+- [x] Atualizar backend para aceitar dataVenda customizada
+- [x] Testar cadastro de vendas retroativas

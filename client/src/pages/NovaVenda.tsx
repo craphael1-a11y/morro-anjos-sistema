@@ -22,6 +22,7 @@ export default function NovaVenda() {
     valorTotal: "",
     percentualEntrada: "",
     parcelasEntrada: "",
+    dataVenda: new Date().toISOString().split('T')[0], // Formato YYYY-MM-DD
     observacoes: "",
   });
 
@@ -56,7 +57,7 @@ export default function NovaVenda() {
       valorTotal,
       percentualEntrada,
       parcelasEntrada,
-      dataVenda: new Date(),
+      dataVenda: new Date(formData.dataVenda),
       observacoes: formData.observacoes || undefined,
     });
   };
@@ -120,6 +121,17 @@ export default function NovaVenda() {
                     <option value="supervisor">Supervisor (2%)</option>
                     <option value="promotor">Promotor (1,5%)</option>
                   </select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="dataVenda">Data da Venda *</Label>
+                  <Input
+                    id="dataVenda"
+                    type="date"
+                    required
+                    value={formData.dataVenda}
+                    onChange={(e) => setFormData({ ...formData, dataVenda: e.target.value })}
+                  />
                 </div>
               </div>
 
