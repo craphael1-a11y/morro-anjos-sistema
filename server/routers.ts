@@ -40,8 +40,36 @@ function calcularParcelas(
 
   const parcelas = [];
   for (let i = 1; i <= parcelasEntrada; i++) {
-    const dataVencimento = new Date(dataVenda);
-    dataVencimento.setMonth(dataVencimento.getMonth() + i);
+    // Função auxiliar para adicionar meses corretamente
+    // Evita o bug do setMonth() quando o dia > dias do mês de destino
+    // Exemplo: 30 jan + 1 mês = 28 fev (não 2 mar)
+    const adicionarMeses = (data: Date, meses: number): Date => {
+      const diaOriginal = data.getDate();
+      const mesOriginal = data.getMonth();
+      const anoOriginal = data.getFullYear();
+      
+      // Calcula o novo mês e ano
+      let novoMes = mesOriginal + meses;
+      let novoAno = anoOriginal;
+      
+      // Ajusta para overflow de meses
+      while (novoMes > 11) {
+        novoMes -= 12;
+        novoAno += 1;
+      }
+      
+      // Calcula quantos dias tem o novo mês
+      // Cria uma data no primeiro dia do próximo mês e volta um dia
+      const ultimoDiaDoMes = new Date(novoAno, novoMes + 1, 0).getDate();
+      
+      // Se o dia original é maior que o último dia do novo mês,
+      // usa o último dia do mês
+      const diaFinal = Math.min(diaOriginal, ultimoDiaDoMes);
+      
+      return new Date(novoAno, novoMes, diaFinal);
+    };
+
+    const dataVencimento = adicionarMeses(dataVenda, i);
 
     // Adiciona a diferença de arredondamento na última parcela
     const valor = i === parcelasEntrada ? valorParcela + diferenca : valorParcela;

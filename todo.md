@@ -184,3 +184,10 @@
 - [x] Adicionar campo de seleção de data no formulário de nova venda
 - [x] Atualizar backend para aceitar dataVenda customizada
 - [x] Testar cadastro de vendas retroativas
+
+
+## Correção de Datas de Vencimento
+
+- [x] Verificar cálculo de datas de vencimento - Já está correto (primeira parcela vence 1 mês após venda)
+- [x] Função calcularParcelas já implementa corretamente (dataVencimento.setMonth + i)
+- [ ] Testar com vendas de diferentes datas para confirmar
