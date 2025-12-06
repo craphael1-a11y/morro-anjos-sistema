@@ -69,7 +69,9 @@ function calcularParcelas(
       return new Date(novoAno, novoMes, diaFinal);
     };
 
-    const dataVencimento = adicionarMeses(dataVenda, i);
+    // Primeira parcela vence no mês SEGUINTE ao mês seguinte
+    // Ex: venda em 30/11 -> parcela 1 vence em 30/01 (não 30/12)
+    const dataVencimento = adicionarMeses(dataVenda, i + 1);
 
     // Adiciona a diferença de arredondamento na última parcela
     const valor = i === parcelasEntrada ? valorParcela + diferenca : valorParcela;
