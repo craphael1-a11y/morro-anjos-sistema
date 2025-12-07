@@ -114,6 +114,13 @@ function DashboardLayoutContent({
   const activeMenuItem = menuItems.find(item => item.path === location);
   const isMobile = useIsMobile();
 
+  // Colapsar sidebar automaticamente em mobile
+  useEffect(() => {
+    if (isMobile && !isCollapsed) {
+      toggleSidebar();
+    }
+  }, [isMobile]);
+
   useEffect(() => {
     if (isCollapsed) {
       setIsResizing(false);

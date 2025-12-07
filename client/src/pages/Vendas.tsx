@@ -54,15 +54,15 @@ export default function Vendas() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="space-y-6 px-2 sm:px-0">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Vendas</h1>
-            <p className="text-muted-foreground mt-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Vendas</h1>
+            <p className="text-muted-foreground mt-1 sm:mt-2 text-sm sm:text-base">
               Gerencie todas as vendas de timeshare
             </p>
           </div>
-          <Button onClick={() => navigate("/vendas/nova")}>
+          <Button onClick={() => navigate("/vendas/nova")} className="w-full sm:w-auto">
             <Plus className="mr-2 h-4 w-4" />
             Nova Venda
           </Button>
@@ -120,22 +120,22 @@ export default function Vendas() {
                   className="cursor-pointer"
                   onClick={() => navigate(`/vendas/${venda.id}`)}
                 >
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Valor Total</p>
-                      <p className="font-semibold">{formatCurrency(venda.valorTotal)}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Valor Total</p>
+                      <p className="font-semibold text-sm sm:text-base">{formatCurrency(venda.valorTotal)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Comissão</p>
-                      <p className="font-semibold">{formatCurrency(venda.valorComissaoTotal)}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Comissão</p>
+                      <p className="font-semibold text-sm sm:text-base">{formatCurrency(venda.valorComissaoTotal)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Parcelas</p>
-                      <p className="font-semibold">{venda.parcelasEntrada}x</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Parcelas</p>
+                      <p className="font-semibold text-sm sm:text-base">{venda.parcelasEntrada}x</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Data da Venda</p>
-                      <p className="font-semibold">{formatDate(venda.dataVenda)}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Data da Venda</p>
+                      <p className="font-semibold text-sm sm:text-base">{formatDate(venda.dataVenda)}</p>
                     </div>
                   </div>
                 </CardContent>

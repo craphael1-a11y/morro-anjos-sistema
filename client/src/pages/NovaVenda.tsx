@@ -50,6 +50,11 @@ export default function NovaVenda() {
       return;
     }
 
+    // Converte a data string (YYYY-MM-DD) para Date no timezone local
+    // Evita o problema de timezone onde 01/12 vira 30/11
+    const [year, month, day] = formData.dataVenda.split('-').map(Number);
+    const dataVenda = new Date(year, month - 1, day);
+    
     createMutation.mutate({
       codigo: formData.codigo,
       clienteNome: formData.clienteNome || undefined,
@@ -57,7 +62,7 @@ export default function NovaVenda() {
       valorTotal,
       percentualEntrada,
       parcelasEntrada,
-      dataVenda: new Date(formData.dataVenda),
+      dataVenda,
       observacoes: formData.observacoes || undefined,
     });
   };
@@ -68,10 +73,10 @@ export default function NovaVenda() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl space-y-6">
+      <div className="max-w-3xl space-y-6 px-2 sm:px-0">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Nova Venda</h1>
-          <p className="text-muted-foreground mt-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Nova Venda</h1>
+          <p className="text-muted-foreground mt-1 sm:mt-2 text-sm sm:text-base">
             Cadastre uma nova venda de timeshare
           </p>
         </div>
@@ -84,8 +89,8 @@ export default function NovaVenda() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid gap-6 md:grid-cols-2">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+              <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="codigo">Código da Venda *</Label>
                   <Input
@@ -135,7 +140,7 @@ export default function NovaVenda() {
                 </div>
               </div>
 
-              <div className="grid gap-6 md:grid-cols-3">
+              <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-3">
                 <div className="space-y-2">
                   <Label htmlFor="valorTotal">Valor Total (R$) *</Label>
                   <Input
@@ -146,6 +151,7 @@ export default function NovaVenda() {
                     value={formData.valorTotal}
                     onChange={(e) => setFormData({ ...formData, valorTotal: e.target.value })}
                     placeholder="100000.00"
+                    className="text-base"
                   />
                 </div>
 
@@ -160,6 +166,7 @@ export default function NovaVenda() {
                     value={formData.percentualEntrada}
                     onChange={(e) => setFormData({ ...formData, percentualEntrada: e.target.value })}
                     placeholder="17"
+                    className="text-base"
                   />
                 </div>
 
@@ -174,6 +181,7 @@ export default function NovaVenda() {
                     value={formData.parcelasEntrada}
                     onChange={(e) => setFormData({ ...formData, parcelasEntrada: e.target.value })}
                     placeholder="5"
+                    className="text-base"
                   />
                 </div>
               </div>
@@ -189,11 +197,11 @@ export default function NovaVenda() {
                 />
               </div>
 
-              <div className="flex gap-4">
-                <Button type="submit" disabled={createMutation.isPending}>
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+                <Button type="submit" disabled={createMutation.isPending} className="w-full sm:w-auto">
                   {createMutation.isPending ? "Cadastrando..." : "Cadastrar Venda"}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => navigate("/vendas")}>
+                <Button type="button" variant="outline" onClick={() => navigate("/vendas")} className="w-full sm:w-auto">
                   Cancelar
                 </Button>
               </div>
