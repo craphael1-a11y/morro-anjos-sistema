@@ -152,8 +152,8 @@ export const appRouter = router({
   }),
 
   vendas: router({
-    list: protectedProcedure.query(async () => {
-      return await db.getAllVendas();
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return await db.getVendasByUsuario(ctx.user.id);
     }),
 
     getById: protectedProcedure
@@ -174,6 +174,12 @@ export const appRouter = router({
         observacoes: z.string().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
+        // Corrige timezone: adiciona o offset local para compensar UTC
+        // Quando frontend envia 01/12, o Zod converte para 01/12T00:00:00Z (UTC)
+        // Mas em GMT-3, isso vira 30/11 21:00 (novembro!)
+        // Solução: adicionar 3 horas para voltar ao dia correto
+        const dataVendaCorrigida = new Date(input.dataVenda.getTime() + (3 * 60 * 60 * 1000));
+        
         // Calcula taxa de comissão baseada no cargo
         const taxaComissao = getTaxaComissaoPorCargo(input.cargo);
         
@@ -191,9 +197,9 @@ export const appRouter = router({
           taxaComissao,
           valorComissaoTotal,
           status: "ativa",
-          dataVenda: input.dataVenda,
+          dataVenda: dataVendaCorrigida,
           observacoes: input.observacoes || null,
-          usuarioId: 1, // Demo mode - fixed user
+          usuarioId: ctx.user.id, // Usa o ID do usuário autenticado
         });
 
         const vendaId = Number((vendaResult as any)[0]?.insertId || vendaResult);
@@ -203,7 +209,7 @@ export const appRouter = router({
           input.valorTotal,
           taxaComissao,
           input.parcelasEntrada,
-          input.dataVenda
+          dataVendaCorrigida
         );
 
         for (const parcela of parcelasCalculadas) {
@@ -301,8 +307,8 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    listPendentes: protectedProcedure.query(async () => {
-      return await db.getParcelasPendentes();
+    listPendentes: protectedProcedure.query(async ({ ctx }) => {
+      return await db.getParcelasPendentes(ctx.user.id);
     }),
 
     listPorPeriodo: protectedProcedure

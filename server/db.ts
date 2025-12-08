@@ -151,7 +151,7 @@ export async function marcarParcelaRecebida(id: number, dataRecebimento: Date) {
   }).where(eq(parcelas.id, id));
 }
 
-export async function getParcelasPendentes() {
+export async function getParcelasPendentes(usuarioId?: number) {
   const db = await getDb();
   if (!db) return [];
 
@@ -173,7 +173,7 @@ export async function getParcelasPendentes() {
   })
   .from(parcelas)
   .leftJoin(vendas, eq(parcelas.vendaId, vendas.id))
-  .where(eq(parcelas.status, "pendente"))
+  .where(usuarioId ? and(eq(parcelas.status, "pendente"), eq(vendas.usuarioId, usuarioId)) : eq(parcelas.status, "pendente"))
   .orderBy(parcelas.dataVencimento);
 
   return result;
