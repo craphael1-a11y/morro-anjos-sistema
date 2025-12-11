@@ -69,9 +69,9 @@ function calcularParcelas(
       return new Date(novoAno, novoMes, diaFinal);
     };
 
-    // Primeira parcela vence no mês SEGUINTE ao mês seguinte
-    // Ex: venda em 30/11 -> parcela 1 vence em 30/01 (não 30/12)
-    const dataVencimento = adicionarMeses(dataVenda, i + 1);
+    // Primeira parcela vence no mês seguinte
+    // Ex: venda em 30/11 -> parcela 1 vence em 30/12, parcela 2 em 30/01, etc
+    const dataVencimento = adicionarMeses(dataVenda, i);
 
     // Adiciona a diferença de arredondamento na última parcela
     const valor = i === parcelasEntrada ? valorParcela + diferenca : valorParcela;
@@ -174,12 +174,6 @@ export const appRouter = router({
         observacoes: z.string().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
-        // Corrige timezone: adiciona o offset local para compensar UTC
-        // Quando frontend envia 01/12, o Zod converte para 01/12T00:00:00Z (UTC)
-        // Mas em GMT-3, isso vira 30/11 21:00 (novembro!)
-        // Solução: adicionar 3 horas para voltar ao dia correto
-        const dataVendaCorrigida = new Date(input.dataVenda.getTime() + (3 * 60 * 60 * 1000));
-        
         // Calcula taxa de comissão baseada no cargo
         const taxaComissao = getTaxaComissaoPorCargo(input.cargo);
         
@@ -197,7 +191,7 @@ export const appRouter = router({
           taxaComissao,
           valorComissaoTotal,
           status: "ativa",
-          dataVenda: dataVendaCorrigida,
+          dataVenda: input.dataVenda,
           observacoes: input.observacoes || null,
           usuarioId: ctx.user.id, // Usa o ID do usuário autenticado
         });
@@ -209,7 +203,7 @@ export const appRouter = router({
           input.valorTotal,
           taxaComissao,
           input.parcelasEntrada,
-          dataVendaCorrigida
+          input.dataVenda
         );
 
         for (const parcela of parcelasCalculadas) {
