@@ -3,7 +3,8 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { Calendar, TrendingUp } from "lucide-react";
+import { Calendar, TrendingUp, ChevronDown } from "lucide-react";
+import { useState } from "react";
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat("pt-BR", {
@@ -30,6 +31,14 @@ interface ParcelasPorMes {
 export default function Carteira() {
   const { user, loading } = useAuth();
   const { data: parcelas, isLoading } = trpc.parcelas.listPendentes.useQuery();
+  const [expandedMeses, setExpandedMeses] = useState<Record<string, boolean>>({});
+
+  const toggleMes = (chave: string) => {
+    setExpandedMeses((prev) => ({
+      ...prev,
+      [chave]: !prev[chave],
+    }));
+  };
 
   if (loading || !user) {
     return <DashboardLayout><div>Carregando...</div></DashboardLayout>;
@@ -148,54 +157,110 @@ export default function Carteira() {
           </div>
         ) : mesesOrdenados.length > 0 ? (
           <div className="space-y-4">
-            {mesesOrdenados.map(([chave, dados]) => (
-              <Card key={chave}>
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-5 w-5 text-muted-foreground" />
-                      <div>
-                        <CardTitle className="text-lg capitalize">
-                          {dados.mes} {dados.ano}
-                        </CardTitle>
-                        <CardDescription className="mt-1">
-                          {dados.quantidadePendente + dados.quantidadeRecebida + dados.quantidadeInadimplente} parcelas no mês
-                        </CardDescription>
-                      </div>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-muted-foreground">A Receber</p>
-                        <Badge variant="secondary">{dados.quantidadePendente}</Badge>
-                      </div>
-                      <p className="text-xl font-bold">{formatCurrency(dados.totalPendente)}</p>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-muted-foreground">Recebido</p>
-                        <Badge variant="default">{dados.quantidadeRecebida}</Badge>
-                      </div>
-                      <p className="text-xl font-bold text-green-600">{formatCurrency(dados.totalRecebido)}</p>
-                    </div>
-
-                    {dados.totalInadimplente > 0 && (
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm text-muted-foreground">Inadimplente</p>
-                          <Badge variant="destructive">{dados.quantidadeInadimplente}</Badge>
+            {mesesOrdenados.map(([chave, dados]) => {
+              const isExpanded = expandedMeses[chave];
+              const totalParcelas = dados.quantidadePendente + dados.quantidadeRecebida + dados.quantidadeInadimplente;
+              const totalValor = dados.totalPendente + dados.totalRecebido + dados.totalInadimplente;
+              
+              return (
+                <Card key={chave} className="cursor-pointer hover:shadow-md transition-shadow">
+                  <CardHeader 
+                    onClick={() => toggleMes(chave)} 
+                    className="pb-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 flex-1">
+                        <Calendar className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                          <CardTitle className="text-lg capitalize">
+                            {dados.mes} {dados.ano}
+                          </CardTitle>
+                          <CardDescription className="mt-1">
+                            {totalParcelas} parcelas • {formatCurrency(totalValor)}
+                          </CardDescription>
                         </div>
-                        <p className="text-xl font-bold text-red-600">{formatCurrency(dados.totalInadimplente)}</p>
                       </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                      <ChevronDown
+                        className={`h-5 w-5 text-muted-foreground transition-transform ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </div>
+                  </CardHeader>
+                  
+                  {isExpanded && (
+                    <CardContent className="pt-0">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 pb-6 border-b">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm text-muted-foreground">A Receber</p>
+                            <Badge variant="secondary">{dados.quantidadePendente}</Badge>
+                          </div>
+                          <p className="text-xl font-bold">{formatCurrency(dados.totalPendente)}</p>
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm text-muted-foreground">Recebido</p>
+                            <Badge variant="default">{dados.quantidadeRecebida}</Badge>
+                          </div>
+                          <p className="text-xl font-bold text-green-600">{formatCurrency(dados.totalRecebido)}</p>
+                        </div>
+
+                        {dados.totalInadimplente > 0 && (
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between">
+                              <p className="text-sm text-muted-foreground">Inadimplente</p>
+                              <Badge variant="destructive">{dados.quantidadeInadimplente}</Badge>
+                            </div>
+                            <p className="text-xl font-bold text-red-600">{formatCurrency(dados.totalInadimplente)}</p>
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold mb-3">Parcelas do mês</h4>
+                        {parcelas
+                          ?.filter((p) => {
+                            const data = new Date(p.dataVencimento);
+                            const chaveP = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`;
+                            return chaveP === chave;
+                          })
+                          .map((parcela) => (
+                            <div key={parcela.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg text-sm">
+                              <div className="flex-1">
+                                <p className="font-medium">{parcela.vendaCodigo}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  Parcela {parcela.numeroParcela}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <p className="font-semibold">{formatCurrency(parcela.valorParcela)}</p>
+                                <Badge
+                                  variant={
+                                    parcela.status === "recebida"
+                                      ? "default"
+                                      : parcela.status === "inadimplente"
+                                      ? "destructive"
+                                      : "secondary"
+                                  }
+                                  className="text-xs mt-1"
+                                >
+                                  {parcela.status === "recebida"
+                                    ? "Recebida"
+                                    : parcela.status === "inadimplente"
+                                    ? "Inadimplente"
+                                    : "Pendente"}
+                                </Badge>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </CardContent>
+                  )}
+                </Card>
+              );
+            })}
           </div>
         ) : (
           <Card>
