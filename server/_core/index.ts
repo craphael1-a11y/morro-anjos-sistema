@@ -37,7 +37,7 @@ async function startServer() {
   // Configure cookie parser for authentication
   app.use(cookieParser());
   // OAuth callback under /api/oauth/callback
-  registerOAuthRoutes(app);
+  // registerOAuthRoutes(app); // Desabilitado - usando autenticação local
   
   // tRPC API
   app.use(
