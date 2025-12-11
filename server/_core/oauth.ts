@@ -42,7 +42,7 @@ export function registerOAuthRoutes(app: Express) {
       res.redirect(302, "/");
     } catch (error) {
       console.error("[OAuth] Callback failed", error);
-      res.redirect(302, "/login");
+      res.status(500).json({ error: "OAuth callback failed" });
     }
   });
 }

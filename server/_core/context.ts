@@ -2,7 +2,8 @@ import type { CreateExpressContextOptions } from "@trpc/server/adapters/express"
 import type { User } from "../../drizzle/schema";
 import { verifyToken } from "./auth";
 import * as db from "../db";
-import { COOKIE_NAME } from "@shared/const";
+
+const COOKIE_NAME = "auth_token";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
