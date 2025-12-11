@@ -38,6 +38,12 @@ async function startServer() {
   app.use(cookieParser());
   // OAuth callback under /api/oauth/callback
   // registerOAuthRoutes(app); // Desabilitado - usando autenticação local
+  
+  // Redirecionar OAuth callback para login (para evitar 404)
+  app.get("/api/oauth/callback", (req, res) => {
+    res.redirect("/login");
+  });
+  
   // tRPC API
   app.use(
     "/api/trpc",
