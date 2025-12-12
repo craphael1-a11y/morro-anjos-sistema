@@ -230,6 +230,11 @@ export default function Carteira() {
                             <div key={parcela.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg text-sm">
                               <div className="flex-1">
                                 <p className="font-medium">{parcela.vendaCodigo}</p>
+                                {parcela.vendaClienteNome && (
+                                  <p className="text-xs text-muted-foreground">
+                                    {parcela.vendaClienteNome}
+                                  </p>
+                                )}
                                 <p className="text-xs text-muted-foreground">
                                   Parcela {parcela.numeroParcela}
                                 </p>

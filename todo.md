@@ -210,3 +210,18 @@
 
 - [x] Botão de edição não está visível na página de vendas (ícone de lápis não aparece)
 - [x] Verificar se dashboard está mostrando dados agregados ao invés de apenas do usuário logado
+
+
+## Melhoria na Página de Carteira
+
+- [x] Adicionar nome do cliente ao lado do número do contrato para facilitar identificação durante recebimento
+
+
+## Implementação de Relatórios com Gráficos
+
+- [x] Implementar gráficos de vendas por período
+- [x] Adicionar gráfico de comissões recebidas vs pendentes
+- [x] Criar visualização de evolução de vendas ao longo do tempo
+- [x] Implementar tabela de resumo com principais métricas
+- [x] Tornar interface intuitiva e de fácil compreensão
+- [x] Adicionar gráfico de análise por cargo
