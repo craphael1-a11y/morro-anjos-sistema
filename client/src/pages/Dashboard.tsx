@@ -33,7 +33,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground mt-2">
-            Visão geral do sistema de controle de comissões
+            Seu desempenho de vendas e comissões
           </p>
         </div>
 

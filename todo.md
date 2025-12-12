@@ -204,3 +204,9 @@
 - [x] Adicionar rota /vendas/:id/editar
 - [x] Testar edição de venda com recálculo de comissão
 - [x] Validar que usuário só pode editar suas próprias vendas
+
+
+## Correções Pendentes
+
+- [x] Botão de edição não está visível na página de vendas (ícone de lápis não aparece)
+- [x] Verificar se dashboard está mostrando dados agregados ao invés de apenas do usuário logado

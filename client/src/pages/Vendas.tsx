@@ -83,14 +83,14 @@ export default function Vendas() {
             {vendas.map((venda) => (
               <Card key={venda.id} className="hover:shadow-md transition-shadow">
                 <CardHeader>
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex-1">
                       <CardTitle className="text-xl">{venda.codigo}</CardTitle>
                       {venda.clienteNome && (
                         <CardDescription className="mt-1">{venda.clienteNome}</CardDescription>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 flex-shrink-0">
                       <Badge
                         variant={
                           venda.status === "ativa"
@@ -99,30 +99,33 @@ export default function Vendas() {
                             ? "secondary"
                             : "destructive"
                         }
+                        className="whitespace-nowrap"
                       >
                         {venda.status}
                       </Badge>
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-blue-600 hover:text-blue-600 hover:bg-blue-50"
+                        size="sm"
+                        className="h-9 w-9 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
+                        title="Editar venda"
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(`/vendas/${venda.id}/editar`);
                         }}
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-5 w-5" />
                       </Button>
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        size="sm"
+                        className="h-9 w-9 p-0 text-destructive hover:text-red-700 hover:bg-red-100"
+                        title="Excluir venda"
                         onClick={(e) => {
                           e.stopPropagation();
                           setVendaToDelete(venda.id);
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-5 w-5" />
                       </Button>
                     </div>
                   </div>
