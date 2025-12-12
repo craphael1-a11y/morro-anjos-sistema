@@ -223,12 +223,54 @@ export const appRouter = router({
     update: protectedProcedure
       .input(z.object({
         id: z.number(),
+        codigo: z.string().optional(),
         clienteNome: z.string().optional(),
+        valorTotal: z.number().positive().optional(),
+        cargo: z.enum(["gerente", "consultor", "supervisor", "promotor"]).optional(),
+        parcelasEntrada: z.number().min(1).max(10).optional(),
+        dataVenda: z.date().optional(),
         observacoes: z.string().optional(),
         status: z.enum(["ativa", "cancelada", "concluida"]).optional(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const { id, ...data } = input;
+        
+        const venda = await db.getVendaById(id);
+        if (!venda || venda.usuarioId !== ctx.user.id) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Voce nao tem permissao para editar esta venda',
+          });
+        }
+        
+        if (data.valorTotal !== undefined || data.parcelasEntrada !== undefined || data.dataVenda !== undefined) {
+          const parcelas = await db.getParcelasByVenda(id);
+          for (const parcela of parcelas) {
+            await db.updateParcela(parcela.id, { status: 'cancelada' });
+          }
+          
+          const valorTotal = data.valorTotal ?? venda.valorTotal;
+          const parcelasEntrada = data.parcelasEntrada ?? venda.parcelasEntrada;
+          const dataVenda = data.dataVenda ?? venda.dataVenda;
+          const cargo = data.cargo ?? venda.cargo;
+          
+          const taxaComissao = getTaxaComissaoPorCargo(cargo as any);
+          const parcelasCalculadas = calcularParcelas(valorTotal, taxaComissao, parcelasEntrada, dataVenda);
+          
+          for (const parcela of parcelasCalculadas) {
+            await db.createParcela({
+              vendaId: id,
+              numeroParcela: parcela.numeroParcela,
+              valorParcela: parcela.valorParcela,
+              dataVencimento: parcela.dataVencimento,
+              status: 'pendente',
+            });
+          }
+          
+          const novaComissaoTotal = Math.round((valorTotal * taxaComissao) / 10000);
+          (data as any).valorComissaoTotal = novaComissaoTotal;
+        }
+        
         await db.updateVenda(id, data);
         return { success: true };
       }),
@@ -317,10 +359,10 @@ export const appRouter = router({
   }),
 
   dashboard: router({
-    estatisticas: protectedProcedure.query(async () => {
+    estatisticas: protectedProcedure.query(async ({ ctx }) => {
       const [estatisticasVendas, estatisticasParcelas] = await Promise.all([
-        db.getEstatisticasGerais(),
-        db.getEstatisticasParcelas(),
+        db.getEstatisticasGerais(ctx.user.id),
+        db.getEstatisticasParcelas(ctx.user.id),
       ]);
 
       return {

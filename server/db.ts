@@ -205,7 +205,7 @@ export async function getParcelasPorPeriodo(dataInicio: Date, dataFim: Date) {
 
 // ============ ESTATÍSTICAS ============
 
-export async function getEstatisticasGerais() {
+export async function getEstatisticasGerais(usuarioId: number) {
   const db = await getDb();
   if (!db) return null;
 
@@ -213,12 +213,12 @@ export async function getEstatisticasGerais() {
     totalVendas: sql<number>`COUNT(*)`,
     valorTotalVendido: sql<number>`SUM(${vendas.valorTotal})`,
     valorTotalComissoes: sql<number>`SUM(${vendas.valorComissaoTotal})`,
-  }).from(vendas).where(eq(vendas.status, "ativa"));
+  }).from(vendas).where(and(eq(vendas.status, "ativa"), eq(vendas.usuarioId, usuarioId)));
 
   return result[0] || null;
 }
 
-export async function getEstatisticasParcelas() {
+export async function getEstatisticasParcelas(usuarioId: number) {
   const db = await getDb();
   if (!db) return null;
 
@@ -229,7 +229,9 @@ export async function getEstatisticasParcelas() {
     parcelasAtrasadas: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'atrasada' THEN 1 ELSE 0 END)`,
     valorPendente: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'pendente' THEN ${parcelas.valorParcela} ELSE 0 END)`,
     valorRecebido: sql<number>`SUM(CASE WHEN ${parcelas.status} = 'recebida' THEN ${parcelas.valorParcela} ELSE 0 END)`,
-  }).from(parcelas);
+  }).from(parcelas)
+  .leftJoin(vendas, eq(parcelas.vendaId, vendas.id))
+  .where(eq(vendas.usuarioId, usuarioId));
 
   return result[0] || null;
 }

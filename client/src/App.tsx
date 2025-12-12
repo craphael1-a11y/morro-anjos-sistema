@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import Vendas from "./pages/Vendas";
 import NovaVenda from "./pages/NovaVenda";
 import DetalhesVenda from "./pages/DetalhesVenda";
+import EditarVenda from "./pages/EditarVenda";
 import Comissoes from "./pages/Comissoes";
 import Simulador from "./pages/Simulador";
 import Relatorios from "./pages/Relatorios";
@@ -24,6 +25,7 @@ function Router() {
       <Route path={"/"} component={Dashboard} />
       <Route path={"/vendas"} component={Vendas} />
       <Route path={"/vendas/nova"} component={NovaVenda} />
+      <Route path={"/vendas/:id/editar"} component={EditarVenda} />
       <Route path={"/vendas/:id"} component={DetalhesVenda} />
       <Route path={"/comissoes"} component={Comissoes} />
       <Route path={"/simulador"} component={Simulador} />

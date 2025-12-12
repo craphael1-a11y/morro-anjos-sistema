@@ -191,3 +191,16 @@
 - [x] Verificar cálculo de datas de vencimento - Já está correto (primeira parcela vence 1 mês após venda)
 - [x] Função calcularParcelas já implementa corretamente (dataVencimento.setMonth + i)
 - [ ] Testar com vendas de diferentes datas para confirmar
+
+
+## Dashboard Individual e Edição de Vendas
+
+- [x] Filtrar dados do dashboard por usuário logado
+- [x] Remover agregação geral de dados
+- [x] Mostrar apenas vendas do usuário logado
+- [x] Criar página de edição de vendas (EditarVenda.tsx)
+- [x] Adicionar botão de edição na listagem de vendas
+- [x] Implementar recálculo de parcelas ao editar valor/cargo/parcelamento
+- [x] Adicionar rota /vendas/:id/editar
+- [x] Testar edição de venda com recálculo de comissão
+- [x] Validar que usuário só pode editar suas próprias vendas
