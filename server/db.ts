@@ -81,6 +81,16 @@ export async function getVendaById(id: number) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function getVendaByCodigo(codigo: string, usuarioId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(vendas)
+    .where(and(eq(vendas.codigo, codigo), eq(vendas.usuarioId, usuarioId)))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
 export async function getVendasByUsuario(usuarioId: number) {
   const db = await getDb();
   if (!db) return [];
