@@ -225,3 +225,13 @@
 - [x] Implementar tabela de resumo com principais métricas
 - [x] Tornar interface intuitiva e de fácil compreensão
 - [x] Adicionar gráfico de análise por cargo
+
+
+## Substituir Simulador por Gráficos
+
+- [x] Remover página de Simulador
+- [x] Criar página de Gráficos com análises visuais
+- [x] Adicionar gráfico de evolução mensal de vendas
+- [x] Adicionar gráfico de projeção de recebimentos
+- [x] Adicionar gráfico de status das parcelas
+- [x] Atualizar navegação do menu

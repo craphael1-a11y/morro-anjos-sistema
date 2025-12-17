@@ -22,7 +22,7 @@ import { APP_LOGO, APP_TITLE } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useIsMobile } from "@/hooks/useMobile";
 import { trpc } from "@/lib/trpc";
-import { LayoutDashboard, LogOut, PanelLeft, ShoppingCart, DollarSign, Calculator, FileText, Wallet } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, ShoppingCart, DollarSign, BarChart3, FileText, Wallet } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -33,7 +33,7 @@ const menuItems = [
   { icon: ShoppingCart, label: "Vendas", path: "/vendas" },
   { icon: DollarSign, label: "Comissões", path: "/comissoes" },
   { icon: Wallet, label: "Carteira", path: "/carteira" },
-  { icon: Calculator, label: "Simulador", path: "/simulador" },
+  { icon: BarChart3, label: "Gráficos", path: "/graficos" },
   { icon: FileText, label: "Relatórios", path: "/relatorios" },
 ];
 
