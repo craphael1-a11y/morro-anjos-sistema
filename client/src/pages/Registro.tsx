@@ -50,7 +50,7 @@ export default function Registro() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-4 text-center">
           <div className="flex justify-center">
-            <img src={APP_LOGO} alt={APP_TITLE} className="h-16 w-16 rounded-xl object-cover shadow" />
+            <img src={APP_LOGO} alt={APP_TITLE} className="h-24 w-auto max-w-[200px] object-contain" />
           </div>
           <div>
             <CardTitle className="text-2xl">Criar Conta</CardTitle>

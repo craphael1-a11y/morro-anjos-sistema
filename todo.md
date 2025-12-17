@@ -254,3 +254,9 @@
 - [x] Adicionar barra de progresso de meta
 - [x] Implementar projeções baseadas em desempenho atual
 - [x] Corrigir bug de cadastro no dia 01
+
+
+## Logo Morro dos Anjos
+
+- [x] Adicionar logo do Morro dos Anjos no sistema
+- [x] Substituir texto "App" pela logo em todas as telas
