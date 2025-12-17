@@ -235,3 +235,11 @@
 - [x] Adicionar gráfico de projeção de recebimentos
 - [x] Adicionar gráfico de status das parcelas
 - [x] Atualizar navegação do menu
+
+
+## Remover PWA para Site Normal
+
+- [x] Remover manifest.json
+- [x] Remover service worker (sw.js)
+- [x] Remover meta tags de PWA do index.html
+- [x] Remover registro do service worker do main.tsx
