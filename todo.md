@@ -243,3 +243,14 @@
 - [x] Remover service worker (sw.js)
 - [x] Remover meta tags de PWA do index.html
 - [x] Remover registro do service worker do main.tsx
+
+
+## Sistema de Metas e Projeções
+
+- [x] Criar tabela de metas mensais no banco de dados
+- [x] Criar procedures tRPC para CRUD de metas
+- [x] Adicionar seção de metas na página de Gráficos
+- [x] Implementar edição de metas mensais
+- [x] Adicionar barra de progresso de meta
+- [x] Implementar projeções baseadas em desempenho atual
+- [x] Corrigir bug de cadastro no dia 01

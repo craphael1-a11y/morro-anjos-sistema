@@ -86,3 +86,25 @@ export const parcelas = mysqlTable("parcelas", {
 
 export type Parcela = typeof parcelas.$inferSelect;
 export type InsertParcela = typeof parcelas.$inferInsert;
+
+/**
+ * Metas mensais de vendas
+ */
+export const metas = mysqlTable("metas", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Usuário dono da meta */
+  usuarioId: int("usuarioId").notNull(),
+  /** Mês da meta (1-12) */
+  mes: int("mes").notNull(),
+  /** Ano da meta */
+  ano: int("ano").notNull(),
+  /** Meta de valor vendido em centavos */
+  metaVendas: int("metaVendas").notNull(),
+  /** Meta de quantidade de vendas */
+  metaQuantidade: int("metaQuantidade").default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Meta = typeof metas.$inferSelect;
+export type InsertMeta = typeof metas.$inferInsert;

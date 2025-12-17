@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, vendas, parcelas, InsertVenda, InsertParcela } from "../drizzle/schema";
+import { InsertUser, users, vendas, parcelas, metas, InsertVenda, InsertParcela, InsertMeta } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -234,4 +234,90 @@ export async function getEstatisticasParcelas(usuarioId: number) {
   .where(eq(vendas.usuarioId, usuarioId));
 
   return result[0] || null;
+}
+
+
+// ============ METAS ============
+
+export async function getMeta(usuarioId: number, mes: number, ano: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(metas)
+    .where(and(
+      eq(metas.usuarioId, usuarioId),
+      eq(metas.mes, mes),
+      eq(metas.ano, ano)
+    ))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getMetasByUsuario(usuarioId: number, ano?: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  if (ano) {
+    return await db.select().from(metas)
+      .where(and(eq(metas.usuarioId, usuarioId), eq(metas.ano, ano)))
+      .orderBy(metas.mes);
+  }
+
+  return await db.select().from(metas)
+    .where(eq(metas.usuarioId, usuarioId))
+    .orderBy(desc(metas.ano), metas.mes);
+}
+
+export async function createOrUpdateMeta(usuarioId: number, mes: number, ano: number, metaVendas: number, metaQuantidade?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const existingMeta = await getMeta(usuarioId, mes, ano);
+
+  if (existingMeta) {
+    await db.update(metas).set({
+      metaVendas,
+      metaQuantidade: metaQuantidade ?? 0,
+    }).where(eq(metas.id, existingMeta.id));
+    return { ...existingMeta, metaVendas, metaQuantidade };
+  } else {
+    const result = await db.insert(metas).values({
+      usuarioId,
+      mes,
+      ano,
+      metaVendas,
+      metaQuantidade: metaQuantidade ?? 0,
+    });
+    return result;
+  }
+}
+
+export async function deleteMeta(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(metas).where(eq(metas.id, id));
+}
+
+export async function getVendasPorMes(usuarioId: number, mes: number, ano: number) {
+  const db = await getDb();
+  if (!db) return { totalVendido: 0, quantidade: 0 };
+
+  // Usar UTC para evitar problemas de timezone
+  // O dia 01 em UTC-3 pode virar dia 31 do mês anterior em UTC
+  const dataInicio = new Date(Date.UTC(ano, mes - 1, 1, 0, 0, 0));
+  const dataFim = new Date(Date.UTC(ano, mes, 0, 23, 59, 59));
+
+  const result = await db.select({
+    totalVendido: sql<number>`COALESCE(SUM(${vendas.valorTotal}), 0)`,
+    quantidade: sql<number>`COUNT(*)`,
+  }).from(vendas)
+    .where(and(
+      eq(vendas.usuarioId, usuarioId),
+      eq(vendas.status, "ativa"),
+      gte(vendas.dataVenda, dataInicio),
+      lte(vendas.dataVenda, dataFim)
+    ));
+
+  return result[0] || { totalVendido: 0, quantidade: 0 };
 }

@@ -371,6 +371,112 @@ export const appRouter = router({
       };
     }),
   }),
+
+  metas: router({
+    get: protectedProcedure
+      .input(z.object({
+        mes: z.number().min(1).max(12),
+        ano: z.number().min(2020).max(2100),
+      }))
+      .query(async ({ input, ctx }) => {
+        const meta = await db.getMeta(ctx.user.id, input.mes, input.ano);
+        const vendas = await db.getVendasPorMes(ctx.user.id, input.mes, input.ano);
+        return {
+          meta,
+          vendas,
+        };
+      }),
+
+    list: protectedProcedure
+      .input(z.object({
+        ano: z.number().optional(),
+      }).optional())
+      .query(async ({ input, ctx }) => {
+        return await db.getMetasByUsuario(ctx.user.id, input?.ano);
+      }),
+
+    save: protectedProcedure
+      .input(z.object({
+        mes: z.number().min(1).max(12),
+        ano: z.number().min(2020).max(2100),
+        metaVendas: z.number().min(0),
+        metaQuantidade: z.number().min(0).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        await db.createOrUpdateMeta(
+          ctx.user.id,
+          input.mes,
+          input.ano,
+          input.metaVendas,
+          input.metaQuantidade
+        );
+        return { success: true };
+      }),
+
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteMeta(input.id);
+        return { success: true };
+      }),
+
+    projecao: protectedProcedure
+      .input(z.object({
+        mes: z.number().min(1).max(12),
+        ano: z.number().min(2020).max(2100),
+      }))
+      .query(async ({ input, ctx }) => {
+        // Busca dados dos últimos 3 meses para calcular média
+        const mesesAnteriores = [];
+        for (let i = 1; i <= 3; i++) {
+          let mes = input.mes - i;
+          let ano = input.ano;
+          if (mes <= 0) {
+            mes += 12;
+            ano -= 1;
+          }
+          const vendas = await db.getVendasPorMes(ctx.user.id, mes, ano);
+          mesesAnteriores.push(vendas);
+        }
+
+        // Calcula média
+        const mediaVendido = mesesAnteriores.reduce((sum, m) => sum + Number(m.totalVendido || 0), 0) / 3;
+        const mediaQuantidade = mesesAnteriores.reduce((sum, m) => sum + Number(m.quantidade || 0), 0) / 3;
+
+        // Dados do mês atual
+        const mesAtual = await db.getVendasPorMes(ctx.user.id, input.mes, input.ano);
+        const meta = await db.getMeta(ctx.user.id, input.mes, input.ano);
+
+        // Calcula dias restantes no mês
+        const hoje = new Date();
+        const ultimoDiaMes = new Date(input.ano, input.mes, 0).getDate();
+        const diasPassados = hoje.getMonth() + 1 === input.mes && hoje.getFullYear() === input.ano ? hoje.getDate() : 0;
+        const diasRestantes = ultimoDiaMes - diasPassados;
+
+        // Projeção baseada no ritmo atual
+        const ritmoAtual = diasPassados > 0 ? Number(mesAtual.totalVendido || 0) / diasPassados : 0;
+        const projecaoMes = ritmoAtual * ultimoDiaMes;
+
+        return {
+          mediaVendido: Math.round(mediaVendido),
+          mediaQuantidade: Math.round(mediaQuantidade),
+          mesAtual: {
+            totalVendido: Number(mesAtual.totalVendido || 0),
+            quantidade: Number(mesAtual.quantidade || 0),
+          },
+          meta: meta ? {
+            metaVendas: meta.metaVendas,
+            metaQuantidade: meta.metaQuantidade || 0,
+          } : null,
+          diasPassados,
+          diasRestantes,
+          projecaoMes: Math.round(projecaoMes),
+          ritmoNecessario: meta && diasRestantes > 0 
+            ? Math.round((meta.metaVendas - Number(mesAtual.totalVendido || 0)) / diasRestantes)
+            : 0,
+        };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
